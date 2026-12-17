@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>谁是小狗</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#ffe27a;color:#2b2118;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:20px 16px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+h1{margin:0;font-size:clamp(40px,12vw,72px);letter-spacing:.08em}
+#arena{position:relative;width:min(100%,520px);height:clamp(260px,45vh,360px);border:3px dashed #2b2118;border-radius:18px;background:#fff6cf;overflow:hidden}
+.btn{position:absolute;font:inherit;font-size:26px;font-weight:800;padding:16px 30px;border:0;border-radius:14px;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn:focus-visible{outline:4px solid #2b2118;outline-offset:3px}
+#qi{background:#ff5c86}
+#jie{background:#3d7bff;transition:left .28s ease,top .28s ease}
+#tip{margin:0;font-size:16px;opacity:.75;text-align:center;min-height:1.6em}
+#ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(43,33,24,.6);padding:20px}
+#card{background:#fff;border-radius:20px;padding:30px 28px;text-align:center;max-width:360px;width:100%}
+#card .e{font-size:64px;line-height:1}
+#card h2{margin:12px 0 6px;font-size:30px}
+#card p{margin:0 0 20px;font-size:17px}
+#again{position:static;background:#ff5c86}
+</style>
+</head>
+<body>
+<h1>谁是小狗</h1>
+<div id="arena">
+  <button class="btn" id="qi">琪琪</button>
+  <button class="btn" id="jie">小杰</button>
+</div>
+<p id="tip">选一个吧</p>
+
+<div id="ov">
+  <div id="card" role="dialog" aria-live="polite">
+    <div class="e">🐶🎉</div>
+    <h2>恭喜答对啦！</h2>
+    <p id="res"></p>
+    <button class="btn" id="again">再玩一次</button>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const arena=$('arena'),qi=$('qi'),jie=$('jie'),ov=$('ov');
+let n=0,last=0;
+
+function place(){
+  const W=arena.clientWidth,H=arena.clientHeight;
+  const top=Math.round((H-qi.offsetHeight)/2)+'px';
+  qi.style.left=Math.round(W*.12)+'px';qi.style.top=top;
+  jie.style.left=Math.round(W-W*.12-jie.offsetWidth)+'px';jie.style.top=top;
+}
+
+function flee(e){
+  if(e)e.preventDefault();
+  const now=performance.now();
+  if(now-last<150)return;
+  last=now;
+  const W=arena.clientWidth-jie.offsetWidth,H=arena.clientHeight-jie.offsetHeight;
+  const q={x:qi.offsetLeft,y:qi.offsetTop,w:qi.offsetWidth,h:qi.offsetHeight};
+  const cx=jie.offsetLeft,cy=jie.offsetTop,jw=jie.offsetWidth,jh=jie.offsetHeight;
+  let x,y,i=0;
+  do{
+    x=Math.random()*W;y=Math.random()*H;i++;
+  }while(i<30&&(
+    (x<q.x+q.w+10&&x+jw+10>q.x&&y<q.y+q.h+10&&y+jh+10>q.y)||Math.hypot(x-cx,y-cy)<80
+  ));
+  jie.style.left=Math.round(x)+'px';jie.style.top=Math.round(y)+'px';
+  n++;
+  $('tip').textContent=n<3?'咦，小杰怎么跑了？':'小杰已经跑了 '+n+' 次，还是点琪琪吧';
+}
+['pointerenter','pointerdown','click','focus'].forEach(t=>jie.addEventListener(t,flee));
+
+qi.addEventListener('click',()=>{
+  $('res').textContent=n?'小杰跑了 '+n+' 次，你还是找到了琪琪':'你一下就选对了琪琪';
+  ov.style.display='flex';
+});
+$('again').addEventListener('click',()=>{
+  ov.style.display='none';n=0;last=0;
+  $('tip').textContent='选一个吧';
+  place();
+});
+addEventListener('resize',place);
+place();
+</script>
+</body>
+</html>
